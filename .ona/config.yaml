@@ -1,0 +1,31 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Download the Go module dependencies.
+    command: GOTOOLCHAIN=auto go mod download
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Compile the Go Gin application.
+    command: GOTOOLCHAIN=auto go build -o /tmp/go-gin-app .
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  go-gin-server:
+    name: Go Gin server
+    description: Run the Go Gin HTTP server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Go Gin server"
+        exec env GOTOOLCHAIN=auto go run .
+      ready: curl -fsS http://localhost:3000/healthz
