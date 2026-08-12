@@ -1,0 +1,29 @@
+services:
+  server:
+    name: Gin server
+    description: Development server for the Gin application
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Gin server"
+        exec env PORT=3000 go run .
+      ready: curl -fsS http://localhost:3000/healthz >/dev/null
+
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: go mod download
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build application
+    command: go build ./...
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
