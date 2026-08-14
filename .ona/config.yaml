@@ -1,0 +1,27 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: go mod download
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build
+    command: go build -o /tmp/corpus-dev-container-go-gin .
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: Go Gin server
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Go Gin server"
+        go run .
+      ready: curl -fsS http://localhost:3000/healthz
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
