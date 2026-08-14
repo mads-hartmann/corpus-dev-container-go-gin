@@ -1,0 +1,29 @@
+tasks:
+  install:
+    name: Install dependencies
+    command: go mod download
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build application
+    command: go build ./...
+    dependsOn:
+      - install
+    triggeredBy:
+      - manual
+
+services:
+  app:
+    name: Gin app
+    description: Run the Go Gin development server
+    commands:
+      start: |
+        ona environment port open 3000 --admission creator_only --name "Gin app"
+        PORT=3000 go run .
+      ready: |
+        curl -fsS http://localhost:3000/healthz
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
